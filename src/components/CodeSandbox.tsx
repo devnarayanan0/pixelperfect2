@@ -18,15 +18,10 @@ export function CodeSandbox({ userName, userCollege }: CodeSandboxProps) {
   const [showNotification, setShowNotification] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  const [output, setOutput] = useState('');
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const runCode = () => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-
-    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-    if (!iframeDoc) return;
-
     const content = `<!DOCTYPE html>
 <html>
 <head>
@@ -41,17 +36,7 @@ export function CodeSandbox({ userName, userCollege }: CodeSandboxProps) {
 </body>
 </html>`;
 
-    iframeDoc.open();
-    iframeDoc.write(content);
-    iframeDoc.close();
-
-    setTimeout(() => {
-      const body = iframeDoc.body;
-      const scrollHeight = body.scrollHeight;
-      if (iframe && scrollHeight > 0) {
-        iframe.style.height = Math.max(400, scrollHeight + 40) + 'px';
-      }
-    }, 100);
+    setOutput(content);
   };
 
   // Load saved code on mount
@@ -60,6 +45,11 @@ export function CodeSandbox({ userName, userCollege }: CodeSandboxProps) {
       loadSavedCode();
     }
   }, [userName]);
+
+  // Initial render on mount
+  useEffect(() => {
+    runCode();
+  }, []);
 
   // Auto-run code when html or css changes
   useEffect(() => {
@@ -483,6 +473,7 @@ export function CodeSandbox({ userName, userCollege }: CodeSandboxProps) {
           <div className="border-2 border-gray-300 rounded-lg overflow-hidden bg-white">
             <iframe 
               ref={iframeRef} 
+              srcDoc={output}
               sandbox="allow-scripts" 
               className="w-full border-0" 
               title="Code Output" 
